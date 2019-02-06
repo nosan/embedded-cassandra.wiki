@@ -1,4 +1,5 @@
 = Embedded Cassandra
+
 - link:#overview[Overview]
 * link:#prerequisites[Prerequisites]
 * link:#quick-start[Quick Start]
