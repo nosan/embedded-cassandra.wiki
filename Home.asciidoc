@@ -2,7 +2,7 @@
 
 [#overview]
 == Overview
-The main goal of the project is to make it easier to run and configure `Cassandra` inside `JVM`.
+The main goal of the project is to make it easier to run and configure `Cassandra`.
 
 Primary **features** are:
 
