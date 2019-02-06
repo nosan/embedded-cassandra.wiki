@@ -1,4 +1,4 @@
-= Embedded Cassandra
+= Embedded Cassandra image:https://img.shields.io/maven-central/v/com.github.nosan/embedded-cassandra.svg[""]
 
 [#overview]
 == Overview
