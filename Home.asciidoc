@@ -430,6 +430,9 @@ public class CassandraTests {
 Note, that **auto-configured** `Cluster` will be replaced by default, and if you don't want this, you should override
 `replace` attribute with `EmbeddedCassandra.Replace.NONE` value.
 
+since **1.4.0** `EmbeddedCassandra.Replace.NONE` is a default value for `EmbeddedCassandra.replace()` attribute
+
+
 [#faq]
 == F.A.Q.
 
