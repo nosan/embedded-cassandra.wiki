@@ -432,6 +432,7 @@ Note, that **auto-configured** `Cluster` will be replaced by default, and if you
 
 since **1.4.0** `EmbeddedCassandra.Replace.NONE` is a default value for `EmbeddedCassandra.replace()` attribute
 
+You can also use this link:https://github.com/nosan/cassandra-data-test-spring-boot[@DataCassandraTest] annotation to test your Cassandra components.
 
 [#faq]
 == F.A.Q.
