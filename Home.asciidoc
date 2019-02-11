@@ -316,8 +316,7 @@ TIP: You can declare `CassandraFactory` and `ClusterFactory` beans to take contr
 [#embedded-local-cassandra-annotation]
 ==== @EmbeddedLocalCassandra
 
-`@EmbeddedLocalCassandra` does not do something special, the main purpose of this annotation to extend
-`@EmbeddedCassandra` and provide an easy way to configure `LocalCassandraFactory` via attributes.
+`@EmbeddedLocalCassandra` extends `@EmbeddedCassandra` and provides an easy way to configure `LocalCassandraFactory` via annotation attributes.
 
 The following snippet overrides a __version__ and __configurationFile__:
 
