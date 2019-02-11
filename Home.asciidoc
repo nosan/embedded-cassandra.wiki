@@ -10,7 +10,7 @@ Primary **features** are:
 * Supports multiple platforms: `Windows`, `Linux` and `OSX`.
 * Provides a high-level abstraction to work with `CQL` scripts.
 * Provides different extensions for popular frameworks: `JUnit`, `TestNG`, `Spring`.
-* Only depends on (`org.apache.commons:commons-compress:1.18`, `org.yaml:snakeyaml:1.23`, `org.slf4j:slf4j-api:1.7.25`, `org.apiguardian:apiguardian-api:1.0.0`)
+* Depends on (`org.apache.commons:commons-compress:1.18`, `org.yaml:snakeyaml:1.23`, `org.slf4j:slf4j-api:1.7.25`, `org.apiguardian:apiguardian-api:1.0.0`)
 * link:https://github.com/nosan/embedded-cassandra-spring-boot[Spring Boot Auto-Configuration]
 
 [#prerequisites]
