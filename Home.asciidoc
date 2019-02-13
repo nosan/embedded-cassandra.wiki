@@ -75,9 +75,8 @@ TIP: If you have an issue with `Proxy`, you can easily set `Proxy` via `RemoteAr
 [#configuration]
 === Configuration
 
-Sometimes, default configuration does not suit us, and we want to override it. Currently, it could be done via
-`LocalCassandraFactory`. `LocalCassandraFactory` contains a lot of different properties for configure `Apache Cassandra`,
-please find an additional information in the `javadoc`.
+The configuration could be overridden via `LocalCassandraFactory`. `LocalCassandraFactory` contains a lot of different properties for configuring `Apache Cassandra`,
+please find additional information in the `javadoc`.
 
 TIP: It is possible to run `Cassandra` on the random ports, just use `0` for port values.
 
@@ -106,8 +105,7 @@ There are several classes and annotations to help writing integration tests agai
 === Test Cassandra
 
 `TestCassandra` the main class which helps us to write integration tests against `Apache Cassandra`.
-`TestCassandra` does not launch Apache Cassandra itself, it simply delegates calls to
- the underlying `Cassandra` and initialize it with `CQL` scripts. `CQL` scripts will be invoked by `com.datastax.driver.core.Cluster`
+`TestCassandra` does not launch Apache Cassandra itself, it simply delegates calls to the underlying `Cassandra` and initialize it with `CQL` scripts. `CQL` scripts will be invoked by `com.datastax.driver.core.Cluster`
  after success start of `Cassandra`.
 
 `TestCassandra` also provides a way to get an embedded version of `com.datastax.driver.core.Cluster`
