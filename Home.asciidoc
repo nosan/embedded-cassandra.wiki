@@ -87,13 +87,13 @@ The main purpose of `CqlScript` interface is detaching from underlying resource 
 
 Here is a list of implementations:
 
-- `ClassPathCqlScript`
-- `ClassPathGlobCqlScript`
-- `FileCqlScript`
-- `InputStreamCqlScript`
-- `PathCqlScript`
-- `UrlCqlScript`
-- `StaticCqlScript`
+- `ClassPathCqlScript` implementation for class path resources.
+- `ClassPathGlobCqlScript` **Glob** implementation for class path resources.
+- `FileCqlScript` implementation for `File` resources
+- `InputStreamCqlScript` implementation for `InputStream` resources
+- `PathCqlScript` implementation for `Path` resources
+- `UrlCqlScript` implementation for `URL` resources
+- `StaticCqlScript` implementation for `raw-string` statements 
 
 
 [#testing]
