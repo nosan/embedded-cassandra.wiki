@@ -65,7 +65,7 @@ class Scratch {
 }
 ----
 
-`Apache Cassandra` will be started as a separate `JVM` **process** with a default configuration.
+`Apache Cassandra` will be started as a separate **process** with a default configuration.
 
 Note, first run can take a while because `Apache Casandra` must be initialized.
 Current implementation downloads the **archive** just once and then initialize `Apache Cassandra` with it.
