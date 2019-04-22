@@ -211,8 +211,6 @@ Here is a list of implementations:
 - `UrlCqlScript` implementation for `URL` resources
 - `CqlStatements` implementation for `raw-string` statements 
 
-BTW, `CqlScript` contains `factory-methods` for each of the `scripts`. 
-
 [#testing]
 == Testing
 
