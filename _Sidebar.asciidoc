@@ -10,8 +10,5 @@
 * link:#junit5[JUnit5]
 * link:#spring[Spring]
 ** link:#embedded-cassandra-annotation[@EmbeddedCassandra]
-** link:#embedded-local-cassandra-annotation[@EmbeddedLocalCassandra]
 ** link:#cql-annotation[@Cql]
 * link:#spring-boot[Spring Boot]
-- link:#faq[F.A.Q]
-* link:#jdk-11[JDK 11 ?]
