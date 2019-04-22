@@ -79,23 +79,39 @@ The configuration could be overridden via `LocalCassandraFactory`. `LocalCassand
 please find additional information in the following `tables`.
 
 .Local Cassandra Factory
+[cols=">s,^m,e", frame="topbot",options="header,footer"]
 |===
-|Name |Default Value |Description
+|Name | Value |Description
 
 |allow-root
 |`true`
 |Whether to allow running Cassandra as root or not.
 
-|artifact-directory
-|`${tmp.dir}/embedded-cassandra/${version}/apache-cassandra-${version}`
-|Directory to extract an artifact.
+|version
+|3.11.4
+|Cassandra Version.
 
+|working-directory
+|`${tmp.dir}/embedded-cassandra/${version}/apache-cassandra-${UUID}`
+|Cassandra directory. If a directory is not specified, then the temporary directory will be used.
+
+|working-directory-customizers
+|
+|Customizers that should be applied during working directory initialization.
+
+|artifact-factory
+|RemoteArtifactFactory
+|Factory that creates an Artifact.
+
+|artifact-directory
+|${tmp.dir}/embedded-cassandra/${version}/apache-cassandra-${version}
+|Directory to extract an artifact.
 |configuration-file
 |
 |Cassandra configuration file.
 
 |delete-working-directory
-|`true`
+|true
 |Delete the working directory after the successful Cassandra stop.
 
 |java-home
@@ -123,7 +139,7 @@ please find additional information in the following `tables`.
 |Configuration file to determine which data centers and racks nodes belong to.
 
 |register-shutdown-hook
-|`true`
+|true
 |Register a shutdown hook with the JVM runtime.
 
 |rpc-port
@@ -142,29 +158,15 @@ please find additional information in the following `tables`.
 |
 |Configuration file for data centers and rack names and to determine network topology so that requests are routed efficiently and allow the database to distribute replicas evenly.
 
-|version
-|`3.11.4`
-|Cassandra Version.
-
-|working-directory
-|`${tmp.dir}/embedded-cassandra/${version}/apache-cassandra-${UUID}`
-|Cassandra directory. If a directory is not specified, then the temporary directory will be used.
-
-|working-directory-customizers
-|
-|Customizers that should be applied during working directory initialization.
-
-|artifact-factory
-|`com.github.nosan.embedded.cassandra.local.artifact.RemoteArtifactFactory`
-| Factory that creates a Artifact.
 |===
 
 .Remote Artifact Factory
+[cols=">s,^m,e", frame="topbot",options="header,footer"]
 |===
-|Name |Default Value |Description
+|Name |Value |Description
 
 |connect-timeout
-|`30s`
+|30s
 |Connection timeout to be used when opening a communications link to the resource referenced by URLConnection.
 
 |directory
@@ -180,15 +182,15 @@ please find additional information in the following `tables`.
 |The port of the proxy to use.
 
 |proxy.type
-|`HTTP`
+|HTTP
 |The proxy type to use.
 
 |read-timeout
-|`30s`
+|30s
 |Read timeout specifies the timeout when reading from InputStream when a connection is established to a resource.
 
 |url-factory
-|`com.github.nosan.embedded.cassandra.local.artifact.DefaultUrlFactory`
+|`DefaultUrlFactory`
 |Factory that creates URLs for downloading an archive.
 
 |===
