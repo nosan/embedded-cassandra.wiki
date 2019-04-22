@@ -482,4 +482,4 @@ public class CassandraTests {
 
 ----
 
-You can also use this link:https://github.com/nosan/cassandra-data-test-spring-boot[@DataCassandraTest] annotation to test your Cassandra components.
+You can also use this link:https://github.com/nosan/cassandra-test-spring-boot[@DataCassandraTest] annotation to test your Cassandra components.
