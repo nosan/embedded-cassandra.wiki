@@ -182,7 +182,7 @@ please find additional information in the following `tables`.
 |The port of the proxy to use.
 
 |proxy.type
-|HTTP
+|
 |The proxy type to use.
 
 |read-timeout
