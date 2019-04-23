@@ -170,7 +170,7 @@ please find additional information in the following `tables`.
 |Connection timeout to be used when opening a communications link to the resource referenced by URLConnection.
 
 |directory
-|
+|${user.home}/Downloads
 |The directory to save an archive.
 
 |proxy.host
