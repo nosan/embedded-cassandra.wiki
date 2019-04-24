@@ -112,7 +112,7 @@ please find additional information in the following `tables`.
 
 |delete-working-directory
 |true
-|Delete the working directory after the successful Cassandra stop.
+|Deletes the working directory after the successful stop.
 
 |java-home
 |
