@@ -195,7 +195,9 @@ please find additional information in the following `tables`.
 
 |===
 
-TIP: It is possible to run `Cassandra` on the random ports, just use `0` for port values.
+It is possible to run `Cassandra` on the *random* ports, just use `0` for port values.
+
+TIP: `org.yaml:snakeyaml` is required to override port values with the random ports in the `cassandra.yaml` file.
 
 [#cql-script]
 === CQL Script
