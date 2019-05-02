@@ -85,7 +85,7 @@ please find additional information in the following `tables`.
 
 |allow-root
 |`true`
-|Whether to allow running Cassandra as root or not.
+|Allow running Cassandra under a root user.
 
 |version
 |3.11.4
@@ -93,7 +93,7 @@ please find additional information in the following `tables`.
 
 |working-directory
 |`${tmp.dir}/embedded-cassandra/${version}/apache-cassandra-${UUID}`
-|Cassandra directory. If a directory is not specified, then the temporary directory will be used.
+|Cassandra directory.
 
 |working-directory-customizers
 |
@@ -105,7 +105,7 @@ please find additional information in the following `tables`.
 
 |artifact-directory
 |${tmp.dir}/embedded-cassandra/${version}/apache-cassandra-${version}
-|Directory to extract an artifact.
+|Directory where an artifact will be extracted.
 |configuration-file
 |
 |Cassandra configuration file.
@@ -148,7 +148,7 @@ please find additional information in the following `tables`.
 
 |ssl-storage-port
 |
-|The ssl port for inter-node communication.
+|The SSL port for inter-node communication.
 
 |storage-port
 |
@@ -228,7 +228,7 @@ or `com.datastax.oss.driver.api.core.CqlSession` after the successful start of `
 
 `TestCassandra` can be constructed with the following attributes:
 
-- `scripts`  - `CQL` scripts to execute after start of `Cassandra`
+- `scripts`  - `CQL` scripts to execute after the start of `Cassandra`
 - `cassandraFactory` - factory to create `Cassandra`
 
 `TestCassandra` does not depend on any `Test Frameworks`, so it can be used with any of them.
