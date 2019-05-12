@@ -53,13 +53,13 @@ class Scratch {
 
 	public static void main(String[] args) {
 		LocalCassandraFactory factory = new LocalCassandraFactory();
-		Cassandra cassandra = factory.create(); // configure and create Cassandra
+		Cassandra cassandra = factory.create(); 
 		try {
-			cassandra.start(); // initialize and start this Cassandra
-			Settings settings = cassandra.getSettings(); // settings this Cassandra is running on.
+			cassandra.start(); 
+			Settings settings = cassandra.getSettings(); 
 		}
 		finally {
-			cassandra.stop(); // stop this Cassandra
+			cassandra.stop(); 
 		}
 	}
 }
@@ -379,8 +379,11 @@ Here is a quick example:
 [source,java]
 ----
 
-import org.junit.Test;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.ContextConfiguration;
@@ -405,6 +408,12 @@ class EmbeddedCassandraCustomizerTests {
 		@Bean
 		public EmbeddedCassandraFactoryCustomizer<LocalCassandraFactory> allowRootCustomizer() {
 			return factory -> factory.setAllowRoot(true);
+		}
+
+		@Bean
+		public EmbeddedCassandraFactoryCustomizer<LocalCassandraFactory> java8HomeCustomizer(
+				@Value("${JAVA8_HOME:}") Path javaHome) {
+			return factory -> factory.setJavaHome(javaHome);
 		}
 
 	}
