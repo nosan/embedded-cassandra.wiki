@@ -243,20 +243,44 @@ To run tests using `TestNG`, `CassandraTestNG` has to be extended.
 [source,java]
 ----
 
-import org.testng.annotations.AfterMethod;
-import org.testng.annotations.BeforeMethod;
+import com.datastax.oss.driver.api.core.CqlSession;
+import org.testng.annotations.AfterClass;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
+import com.github.nosan.embedded.cassandra.cql.ClassPathCqlScript;
+import com.github.nosan.embedded.cassandra.test.CqlSessionFactory;
 import com.github.nosan.embedded.cassandra.test.testng.CassandraTestNG;
 
-import static com.github.nosan.embedded.cassandra.cql.CqlScript.classpath;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class CassandraTestNGTests extends CassandraTestNG {
 
-	@Test
-	public void testMe() {
+	private CqlSession session;
+
+	public CassandraTestNGTests() {
+		super(new ClassPathCqlScript("init.cql"));
 	}
+
+	@BeforeClass
+	public void initSession() {
+		this.session = new CqlSessionFactory().create(getSettings());
+	}
+
+	@AfterClass
+	public void closeSession() {
+		if (this.session != null) {
+			this.session.close();
+		}
+	}
+
+	@Test
+	public void findAll() {
+		assertThat(this.session.execute("SELECT * FROM  test.roles")).hasSize(2);
+	}
+
 }
+
 
 ----
 
@@ -267,25 +291,44 @@ To run tests using `JUnit4`, `CassandraRule` has to be used.
 [source,java]
 ----
 
-import org.junit.After;
-import org.junit.Before;
+import com.datastax.driver.core.Cluster;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 
+import com.github.nosan.embedded.cassandra.cql.CqlScript;
+import com.github.nosan.embedded.cassandra.test.ClusterFactory;
 import com.github.nosan.embedded.cassandra.test.junit4.CassandraRule;
 
-import static com.github.nosan.embedded.cassandra.cql.CqlScript.classpath;
-
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class CassandraRuleTests {
 
 	@ClassRule
-	public static final CassandraRule cassandra = new CassandraRule();
+	public static final CassandraRule cassandra = new CassandraRule(CqlScript.classpath("init.cql"));
+
+	private static Cluster cluster;
+
+	@BeforeClass
+	public static void initCluster() {
+		cluster = new ClusterFactory().create(cassandra.getSettings());
+	}
+
+	@AfterClass
+	public static void closeCluster() {
+		if (cluster != null) {
+			cluster.close();
+		}
+	}
 
 	@Test
-	public void testMe() {
+	public void findAll() {
+		assertThat(cluster.connect().execute("SELECT * FROM  test.roles")).hasSize(2);
 	}
+
 }
+
 
 ----
 
@@ -297,25 +340,43 @@ To run tests using `JUnit5`, `CassandraExtension` has to be used.
 [source,java]
 ----
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import com.datastax.oss.driver.api.core.CqlSession;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import com.github.nosan.embedded.cassandra.cql.CqlScript;
+import com.github.nosan.embedded.cassandra.test.CqlSessionFactory;
 import com.github.nosan.embedded.cassandra.test.junit5.CassandraExtension;
 
-import static com.github.nosan.embedded.cassandra.cql.CqlScript.classpath;
+import static org.assertj.core.api.Assertions.assertThat;
 
-public class CassandraExtensionTests {
+class CassandraExtensionTests {
 
 	@RegisterExtension
-	public static final CassandraExtension cassandra = new CassandraExtension();
+	static final CassandraExtension cassandra = new CassandraExtension(CqlScript.classpath("init.cql"));
+
+	private static CqlSession session;
+
+	@BeforeAll
+	static void initSession() {
+		session = new CqlSessionFactory().create(cassandra.getSettings());
+	}
+
+	@AfterAll
+	static void closeSession() {
+		if (session != null) {
+			session.close();
+		}
+	}
 
 	@Test
-	public void testMe() {
+	void findAll() {
+		assertThat(session.execute("SELECT * FROM  test.roles")).hasSize(2);
 	}
-}
 
+}
 ----
 
 [#spring]
