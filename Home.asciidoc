@@ -27,7 +27,7 @@ All that you need is add the following lines into your `pom.xml` and have `JDK 8
           <version>2.0.1</version>
     </dependency>
 ----
-For testing you should use only:
+For testing `com.github.nosan:embedded-cassandra-test` module should be used.
 [source,xml]
 ----
     <!-- Test Extensions (Spring, JUnit4, JUnit5, TestNG) -->
@@ -46,32 +46,80 @@ The `Apache Cassandra` can be started using the following lines of code:
 
 [source,java]
 ----
-import com.github.nosan.embedded.cassandra.Cassandra;
+import java.net.InetSocketAddress;
+import java.time.Duration;
+import java.util.List;
+
+import com.datastax.driver.core.Cluster;
+import com.datastax.driver.core.Session;
+import com.datastax.driver.core.SocketOptions;
+import com.datastax.oss.driver.api.core.CqlSession;
+import com.datastax.oss.driver.api.core.config.DefaultDriverOption;
+import com.datastax.oss.driver.api.core.config.DriverConfigLoader;
+
 import com.github.nosan.embedded.cassandra.Cassandra;
 import com.github.nosan.embedded.cassandra.Settings;
+import com.github.nosan.embedded.cassandra.cql.CqlScript;
 import com.github.nosan.embedded.cassandra.local.LocalCassandraFactory;
 
 class Scratch {
 
 	public static void main(String[] args) {
-		LocalCassandraFactory factory = new LocalCassandraFactory();
-		Cassandra cassandra = factory.create(); 
+		LocalCassandraFactory cassandraFactory = new LocalCassandraFactory();
+		Cassandra cassandra = cassandraFactory.create();
+		cassandra.start();
 		try {
-			cassandra.start(); 
-			Settings settings = cassandra.getSettings(); 
+			Settings settings = cassandra.getSettings();
+			executeScripts(settings);
 		}
 		finally {
-			cassandra.stop(); 
+			cassandra.stop();
+		}
+
+	}
+
+	//com.datastax.cassandra:cassandra-driver-core:3.7.1
+	private static void executeScripts(Settings settings) {
+		SocketOptions socketOptions = new SocketOptions();
+		socketOptions.setConnectTimeoutMillis(30000);
+		socketOptions.setReadTimeoutMillis(30000);
+		try (Cluster cluster = Cluster.builder().addContactPoints(settings.getAddress())
+				.withPort(settings.getPort()).withSocketOptions(socketOptions)
+				.withoutJMXReporting().withoutMetrics()
+				.build()) {
+			Session session = cluster.connect();
+			List<String> statements = CqlScript.classpath("schema.cql").getStatements();
+			statements.forEach(session::execute);
 		}
 	}
+
+	//com.datastax.oss:java-driver-core:4.0.1
+	private static void executeScripts(Settings settings) {
+		DriverConfigLoader driverConfigLoader = DriverConfigLoader.programmaticBuilder()
+				.withDuration(DefaultDriverOption.REQUEST_TIMEOUT, Duration.ofSeconds(30))
+				.withDuration(DefaultDriverOption.CONNECTION_INIT_QUERY_TIMEOUT, Duration.ofSeconds(3))
+				.build();
+
+		try (CqlSession cqlSession = CqlSession.builder().addContactPoint(
+				new InetSocketAddress(settings.getAddress(), settings.getPort()))
+				.withLocalDatacenter("datacenter1")
+				.withConfigLoader(driverConfigLoader)
+				.build()) {
+			List<String> statements = CqlScript.classpath("schema.cql").getStatements();
+			statements.forEach(cqlSession::execute);
+		}
+	}
+
 }
 ----
 
 `Apache Cassandra` will be started as a separate **process** with a default configuration.
 
 Note, first run can take a while because `Apache Casandra` must be initialized.
-Current implementation downloads the **archive** just once and then initialize `Apache Cassandra` with it.
+Current implementation downloads the **archive** from one of the following URLs just once and then initialize `Apache Cassandra` with it.
 
+- https://apache.org/dyn/closer.cgi?action=download&filename=cassandra/${version}/apache-cassandra-${version}-bin.tar.gz
+- https://archive.apache.org/dist/cassandra/${version}/apache-cassandra-${version}-bin.tar.gz
 
 
 [#configuration]
