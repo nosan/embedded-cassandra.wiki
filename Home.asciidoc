@@ -135,7 +135,7 @@ please find additional information in the following `tables`.
 
 |allow-root
 |`true`
-|Allow running Cassandra under a root user.
+|Allow running Cassandra under 'root' user.
 
 |version
 |3.11.4
