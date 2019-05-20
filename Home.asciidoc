@@ -275,7 +275,7 @@ or `com.datastax.oss.driver.api.core.CqlSession` after the successful start of `
 `TestCassandra` can be constructed with the following attributes:
 
 - `scripts`  - `CQL` scripts to execute after the start of `Cassandra`
-- `cassandraFactory` - factory to create `Cassandra`
+- `cassandraFactory` - factory that creates `Cassandra`
 
 `TestCassandra` does not depend on any `Test Frameworks`, so it can be used with any of them.
 
