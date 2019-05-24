@@ -2,7 +2,7 @@
 
 [#overview]
 == Overview
-The main goal of the project is to make it easier to run and configure `Cassandra` within `Java Application`.
+The main goal of the project is to make it easier to run and configure `Cassandra` within **JVM**.
 
 Primary **features** are:
 
@@ -24,7 +24,7 @@ All that you need is add the following lines into your `pom.xml` and have `JDK 8
      <dependency>
           <groupId>com.github.nosan</groupId>
           <artifactId>embedded-cassandra</artifactId>
-          <version>2.0.1</version>
+          <version>2.0.2</version>
     </dependency>
 ----
 For testing `com.github.nosan:embedded-cassandra-test` module should be used.
@@ -34,7 +34,7 @@ For testing `com.github.nosan:embedded-cassandra-test` module should be used.
      <dependency>
          <groupId>com.github.nosan</groupId>
          <artifactId>embedded-cassandra-test</artifactId>
-         <version>2.0.1</version>
+         <version>2.0.2</version>
          <scope>test</scope>
      </dependency>
 ----
@@ -119,6 +119,7 @@ Note, first run can take a while because `Apache Casandra` must be initialized.
 Current implementation downloads the **archive** from one of the following URLs just once and then initialize `Apache Cassandra` with it.
 
 - https://apache.org/dyn/closer.cgi?action=download&filename=cassandra/${version}/apache-cassandra-${version}-bin.tar.gz
+- https://dist.apache.org/repos/dist/release/cassandra/${version}/apache-cassandra-${version}-bin.tar.gz
 - https://archive.apache.org/dist/cassandra/${version}/apache-cassandra-${version}-bin.tar.gz
 
 
@@ -179,6 +180,14 @@ please find additional information in the following `tables`.
 |logging-file
 |
 |Cassandra logging file.
+
+|startup-timeout
+|1m
+|Cassandra startup timeout.
+
+|daemon
+|true
+|Marks threads as daemons
 
 |port
 |
@@ -243,7 +252,7 @@ please find additional information in the following `tables`.
 
 It is possible to run `Cassandra` on the *random* ports, just use `0` for port values.
 
-TIP: `org.yaml:snakeyaml` is required to override port values with the random ports in the `cassandra.yaml` file.
+NOTE: `org.yaml:snakeyaml` is required to override port values with the random ports in the `cassandra.yaml` file.
 
 [#cql-script]
 === CQL Script
@@ -253,7 +262,7 @@ The main purpose of `CqlScript` interface is detaching from underlying resource 
 Here is a list of implementations:
 
 - `ClassPathCqlScript` implementation for class path resources.
-- `ClassPathPatternCqlScript` **Glob** implementation for class path resources.
+- `ClassPathPatternCqlScript` **Pattern** implementation for class path resources.
 - `FileCqlScript` implementation for `File` resources
 - `PathCqlScript` implementation for `Path` resources
 - `UrlCqlScript` implementation for `URL` resources
@@ -278,9 +287,69 @@ or `com.datastax.oss.driver.api.core.CqlSession` after the successful start of `
 - `cassandraFactory` - factory that creates `Cassandra`
 
 `TestCassandra` does not depend on any `Test Frameworks`, so it can be used with any of them.
-
 `Embedded Cassandra` project offers extensions for `Spring Test`, `JUnit4`, `JUnit5` and `TestNG`.
 
+Here is a quick example how to start `TestCassandra`:
+[source,java]
+----
+import com.datastax.driver.core.Cluster;
+
+import com.github.nosan.embedded.cassandra.cql.CqlScript;
+import com.github.nosan.embedded.cassandra.test.Connection;
+import com.github.nosan.embedded.cassandra.test.TestCassandra;
+
+class Scratch {
+
+	public static void main(String[] args) {
+		TestCassandra testCassandra = new TestCassandra(CqlScript.classpath("schema.cql"));
+		testCassandra.start();
+		try {
+			Connection connection = testCassandra.getConnection();
+			Cluster cluster = (Cluster) connection.get();
+			//...
+		}
+		finally {
+			testCassandra.stop();
+		}
+	}
+
+}
+----
+By default `com.github.nosan.embedded.cassandra.test.DefaultConnection` is used. This `connection` detects the client implementation based on the `classpath`. You can override the `DefaultConnection` if you need this. The following lines shows how to do this:
+
+[source,java]
+----
+import com.datastax.oss.driver.api.core.CqlSession;
+
+import com.github.nosan.embedded.cassandra.cql.CqlScript;
+import com.github.nosan.embedded.cassandra.test.Connection;
+import com.github.nosan.embedded.cassandra.test.CqlSessionConnection;
+import com.github.nosan.embedded.cassandra.test.TestCassandra;
+
+class Scratch {
+
+	public static void main(String[] args) {
+		TestCassandra testCassandra = new TestCassandra(CqlScript.classpath("schema.cql")) {
+
+			@Override
+			protected Connection createConnection() {
+				return new CqlSessionConnection(getSettings());
+			}
+		};
+		testCassandra.start();
+		try {
+			Connection connection = testCassandra.getConnection();
+			CqlSession session = (CqlSession) connection.get();
+			//...
+		}
+		finally {
+			testCassandra.stop();
+		}
+	}
+
+}
+----
+NOTE:  `CQL` scripts which were passed during `TestCassandra` initialization will be invoked via `Connection` that was created by `createConnection()` method.
 
 [#testng]
 === TestNG
@@ -352,7 +421,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class CassandraRuleTests {
 
 	@ClassRule
-	public static final CassandraRule cassandra = new CassandraRule(CqlScript.classpath("init.cql"));
+	public static final CassandraRule cassandra = new CassandraRule(CqlScript.classpath("schema.cql"));
 
 	private static Cluster cluster;
 
@@ -401,7 +470,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CassandraExtensionTests {
 
 	@RegisterExtension
-	static final CassandraExtension cassandra = new CassandraExtension(CqlScript.classpath("init.cql"));
+	static final CassandraExtension cassandra = new CassandraExtension(CqlScript.classpath("schema.cql"));
 
 	private static CqlSession session;
 
@@ -459,7 +528,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration
-@EmbeddedCassandra(scripts = "/init.cql")
+@EmbeddedCassandra(scripts = "/schema.cql")
 class EmbeddedCassandraTests {
 
 	@Autowired
@@ -546,6 +615,7 @@ class EmbeddedCassandraCustomizerTests {
 
 TIP: You can declare `CassandraFactory` and `TestCassandraFactory` bean(s) to take control of the `Cassandra` instance.
 
+`TestCassandraFactory` bean will be used for creating `TestCassandra` before `TestCassandra` itself is started.
 
 [#cql-annotation]
 ==== @Cql
@@ -566,7 +636,7 @@ import com.github.nosan.embedded.cassandra.test.spring.Cql;
 import com.github.nosan.embedded.cassandra.test.spring.EmbeddedCassandra;
 
 @ExtendWith(SpringExtension.class)
-@EmbeddedCassandra(scripts = "/init.cql")
+@EmbeddedCassandra(scripts = "/schema.cql")
 class CassandraTests {
 
 	@Test
@@ -584,7 +654,7 @@ class CassandraTests {
 - `statements` - CQL statements (will be executed after statements loaded from `scripts`)
 - `encoding` - The encoding for the supplied CQL scripts
 - `executionPhase` - When the CQL scripts and statements should be executed
-- `session` - The bean name of the `com.datastax.oss.driver.api.core.CqlSession` or `com.datastax.driver.core.Session` against which the scripts should be executed. (can be empty)
+- `session` - The bean name of the `com.datastax.oss.driver.api.core.CqlSession`, `com.datastax.driver.core.Session` or `com.github.nosan.embedded.cassandra.test.Connection` against which the scripts should be executed. (can be empty)
 
 `@Cql` annotation may be used in conjunction with `@EmbeddedCassandra` annotation.
 
@@ -606,7 +676,7 @@ import com.github.nosan.embedded.cassandra.test.spring.EmbeddedCassandra;
 
 @SpringBootTest
 @RunWith(SpringRunner.class) // for JUnit4
-@EmbeddedCassandra(scripts = "/init.cql")
+@EmbeddedCassandra(scripts = "/schema.cql")
 public class CassandraTests {
 
 	@Test
