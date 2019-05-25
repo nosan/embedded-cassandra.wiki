@@ -414,6 +414,8 @@ public class CassandraTestNGTests extends CassandraTestNG {
 
 ----
 
+`CassandraTestNG` extends `TestCassandra` and contains the same constructors and methods.
+
 [#junit4]
 === JUnit4
 To run tests using `JUnit4`, `CassandraRule` has to be used.
@@ -474,6 +476,8 @@ public class CassandraRuleTests {
 }
 
 ----
+
+`CassandraRule` extends `TestCassandra` and contains the same constructors and methods.
 
 [#junit5]
 === JUnit5
@@ -536,6 +540,8 @@ class CassandraExtensionTests {
 }
 
 ----
+
+`CassandraExtension` extends `TestCassandra` and contains the same constructors and methods.
 
 [#spring]
 === Spring
