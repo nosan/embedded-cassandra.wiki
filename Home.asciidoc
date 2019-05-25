@@ -364,6 +364,7 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import com.github.nosan.embedded.cassandra.cql.ClassPathCqlScript;
+import com.github.nosan.embedded.cassandra.local.LocalCassandraFactory;
 import com.github.nosan.embedded.cassandra.test.CqlSessionFactory;
 import com.github.nosan.embedded.cassandra.test.testng.CassandraTestNG;
 
@@ -373,12 +374,27 @@ public class CassandraTestNGTests extends CassandraTestNG {
 
 	private CqlSession session;
 
+	/**
+	 * Configured Cassandra Factory.
+	 */
 	public CassandraTestNGTests() {
-		super(new ClassPathCqlScript("init.cql"));
+		super(() -> {
+			LocalCassandraFactory cassandraFactory = new LocalCassandraFactory();
+			cassandraFactory.setVersion("3.11.1");
+			return cassandraFactory.create();
+		}, new ClassPathCqlScript("schema.cql"));
+	}
+
+	/**
+	 * Default Cassandra Factory.
+	 */
+	public CassandraTestNGTests() {
+		super(new ClassPathCqlScript("schema.cql"));
 	}
 
 	@BeforeClass
 	public void initSession() {
+		//com.github.nosan.embedded.cassandra.test.ClusterFactory.create(...)
 		this.session = new CqlSessionFactory().create(getSettings());
 	}
 
@@ -396,7 +412,6 @@ public class CassandraTestNGTests extends CassandraTestNG {
 
 }
 
-
 ----
 
 [#junit4]
@@ -413,6 +428,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 
 import com.github.nosan.embedded.cassandra.cql.CqlScript;
+import com.github.nosan.embedded.cassandra.local.LocalCassandraFactory;
 import com.github.nosan.embedded.cassandra.test.ClusterFactory;
 import com.github.nosan.embedded.cassandra.test.junit4.CassandraRule;
 
@@ -420,8 +436,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class CassandraRuleTests {
 
+	/**
+	 * Default Cassandra Factory.
+	 */
 	@ClassRule
 	public static final CassandraRule cassandra = new CassandraRule(CqlScript.classpath("schema.cql"));
+
+	/**
+	 * Configured Cassandra Factory.
+	 */
+	@ClassRule
+	public static final CassandraRule cassandra = new CassandraRule(() -> {
+		LocalCassandraFactory factory = new LocalCassandraFactory();
+		factory.setVersion("3.11.3");
+		return factory.create();
+	}, CqlScript.classpath("schema.cql"));
 
 	private static Cluster cluster;
 
@@ -444,7 +473,6 @@ public class CassandraRuleTests {
 
 }
 
-
 ----
 
 [#junit5]
@@ -462,6 +490,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import com.github.nosan.embedded.cassandra.cql.CqlScript;
+import com.github.nosan.embedded.cassandra.local.LocalCassandraFactory;
 import com.github.nosan.embedded.cassandra.test.CqlSessionFactory;
 import com.github.nosan.embedded.cassandra.test.junit5.CassandraExtension;
 
@@ -469,8 +498,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class CassandraExtensionTests {
 
+	/**
+	 * Default Cassandra Factory.
+	 */
 	@RegisterExtension
-	static final CassandraExtension cassandra = new CassandraExtension(CqlScript.classpath("schema.cql"));
+	public static final CassandraExtension cassandra = new CassandraExtension(CqlScript.classpath("schema.cql"));
+
+	/**
+	 * Configured Cassandra Factory.
+	 */
+	@RegisterExtension
+	public static final CassandraExtension cassandra = new CassandraExtension(() -> {
+		LocalCassandraFactory factory = new LocalCassandraFactory();
+		factory.setVersion("3.11.3");
+		return factory.create();
+	}, CqlScript.classpath("schema.cql"));
 
 	private static CqlSession session;
 
@@ -492,6 +534,7 @@ class CassandraExtensionTests {
 	}
 
 }
+
 ----
 
 [#spring]
