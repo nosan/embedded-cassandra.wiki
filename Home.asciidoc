@@ -276,23 +276,24 @@ There are several classes and annotations to help writing integration tests agai
 [#test-cassandra]
 === Test Cassandra
 
-`TestCassandra` the main class which helps us to write integration tests against `Apache Cassandra`.
-`TestCassandra` does not launch Apache Cassandra itself, it simply delegates calls to the underlying `Cassandra` and initialize it with `CQL` scripts. `CQL` scripts will be invoked by `com.datastax.driver.core.Cluster`
+`TestCassandra` the main class which helps us to write integration tests against Apache Cassandra.
+`TestCassandra` does not launch Apache Cassandra itself, it simply delegates calls to the underlying `Cassandra` and initialize it with _CQL_ scripts. _CQL_ scripts will be invoked by `com.datastax.driver.core.Session`
 or `com.datastax.oss.driver.api.core.CqlSession` after the successful start of `Cassandra`.
 
 
 `TestCassandra` can be constructed with the following attributes:
 
-- `scripts`  - `CQL` scripts to execute after the start of `Cassandra`
+- `scripts`  - _CQL_ scripts to execute after the start of `Cassandra`
 - `cassandraFactory` - factory that creates `Cassandra`
 
-`TestCassandra` does not depend on any `Test Frameworks`, so it can be used with any of them.
+`TestCassandra` does not depend on any **Test Frameworks**, so it can be used with any of them.
 `Embedded Cassandra` project offers extensions for `Spring Test`, `JUnit4`, `JUnit5` and `TestNG`.
 
 Here is a quick example how to start `TestCassandra`:
 [source,java]
 ----
 import com.datastax.driver.core.Cluster;
+import com.datastax.oss.driver.api.core.CqlSession;
 
 import com.github.nosan.embedded.cassandra.cql.CqlScript;
 import com.github.nosan.embedded.cassandra.test.Connection;
@@ -301,19 +302,22 @@ import com.github.nosan.embedded.cassandra.test.TestCassandra;
 class Scratch {
 
 	public static void main(String[] args) {
-		TestCassandra testCassandra = new TestCassandra(CqlScript.classpath("schema.cql"));
-		testCassandra.start();
+		TestCassandra cassandra = new TestCassandra(CqlScript.classpath("schema.cql"));
+		cassandra.start();
 		try {
-			Connection connection = testCassandra.getConnection();
+			Connection connection = cassandra.getConnection();
+			//if com.datastax.oss:java-driver-core:4.0.1 is present
+			CqlSession session = (CqlSession) connection.get();
+			//if com.datastax.cassandra:cassandra-driver-core:3.7.1 is present
 			Cluster cluster = (Cluster) connection.get();
-			//...
 		}
 		finally {
-			testCassandra.stop();
+			cassandra.stop();
 		}
 	}
 
 }
+
 ----
 By default `com.github.nosan.embedded.cassandra.test.DefaultConnection` is used. This `connection` detects the client implementation based on the `classpath`. You can override the `DefaultConnection` if you need this. The following lines shows how to do this:
 
@@ -329,21 +333,20 @@ import com.github.nosan.embedded.cassandra.test.TestCassandra;
 class Scratch {
 
 	public static void main(String[] args) {
-		TestCassandra testCassandra = new TestCassandra(CqlScript.classpath("schema.cql")) {
+		TestCassandra cassandra = new TestCassandra(CqlScript.classpath("schema.cql")) {
 
 			@Override
 			protected Connection createConnection() {
 				return new CqlSessionConnection(getSettings());
 			}
 		};
-		testCassandra.start();
+		cassandra.start();
 		try {
-			Connection connection = testCassandra.getConnection();
+			Connection connection = cassandra.getConnection();
 			CqlSession session = (CqlSession) connection.get();
-			//...
 		}
 		finally {
-			testCassandra.stop();
+			cassandra.stop();
 		}
 	}
 
