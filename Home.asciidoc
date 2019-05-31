@@ -2,7 +2,7 @@
 
 [#overview]
 == Overview
-The main goal of the project is to make it easier to run and configure `Cassandra`.
+The main goal of the project is to make it easier to configure and run `Cassandra`.
 
 Primary **features** are:
 
