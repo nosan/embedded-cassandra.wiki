@@ -352,7 +352,7 @@ class Scratch {
 
 }
 ----
-NOTE:  `CQL` scripts which were used during `TestCassandra` initialization will be invoked via `Connection` that was created by `createConnection()` method.
+NOTE:  `CQL` scripts which were used during `TestCassandra` initialization would be invoked via `Connection` that was created by `createConnection()` method.
 
 [#testng]
 === TestNG
