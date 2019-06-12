@@ -754,3 +754,52 @@ public class CassandraTests {
 ----
 
 You can also use this link:https://github.com/nosan/cassandra-test-spring-boot[@DataCassandraTest] annotation to test your Cassandra components.
+
+Note, that `@SpringBootTest` knows nothing about `@EmbeddedCassandra` and if you want to run Cassandra on the random ports, you need to explain to `Spring Boot` that it needs to use _random_ ports instead of defaults. One of the ways it is `ClusterBuilderCustomizer`.
+
+Here is an example:
+[source,java]
+----
+
+import java.net.InetAddress;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.cassandra.ClusterBuilderCustomizer;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+
+import com.github.nosan.embedded.cassandra.Settings;
+import com.github.nosan.embedded.cassandra.test.TestCassandra;
+import com.github.nosan.embedded.cassandra.test.spring.EmbeddedCassandra;
+
+@SpringBootTest
+@EmbeddedCassandra(scripts = "/schema.cql", port = "0", rpcPort = "0", storagePort = "0", sslStoragePort = "0",
+		jmxLocalPort = "0")
+class CassandraSpringBootTests {
+
+	@Test
+	void testMe() {
+	}
+
+	@TestConfiguration
+	static class EmbeddedClusterBuilderCustomizerConfiguration {
+
+		@Bean
+		ClusterBuilderCustomizer embeddedClusterCustomizer(TestCassandra cassandra) {
+			return builder -> {
+				Settings settings = cassandra.getSettings();
+				Integer port = settings.portOrSslPort().orElse(null);
+				InetAddress address = settings.address().orElse(null);
+				if (port != null && address != null) {
+					builder.withPort(port).addContactPoints(address);
+				}
+			};
+		}
+
+	}
+
+}
+----
+
+
