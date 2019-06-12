@@ -564,6 +564,7 @@ Here is a small teaser:
 [source,java]
 ----
 
+import com.datastax.driver.core.Cluster;
 import com.datastax.oss.driver.api.core.CqlSession;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -573,8 +574,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
+import com.github.nosan.embedded.cassandra.test.ClusterFactory;
 import com.github.nosan.embedded.cassandra.test.CqlSessionFactory;
 import com.github.nosan.embedded.cassandra.test.TestCassandra;
+import com.github.nosan.embedded.cassandra.test.spring.EmbeddedCassandra;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -591,12 +594,24 @@ class EmbeddedCassandraTests {
 		assertThat(this.session.execute("SELECT * FROM test.roles")).hasSize(2);
 	}
 
+	//com.datastax.oss:java-driver-core:4.0.1
 	@Configuration
 	static class CqlSessionConfiguration {
 
-		@Bean(destroyMethod = "close")
+		@Bean
 		public CqlSession cqlSession(TestCassandra testCassandra) {
 			return new CqlSessionFactory().create(testCassandra.getSettings());
+		}
+
+	}
+
+	//com.datastax.cassandra:cassandra-driver-core:3.7.1
+	@Configuration
+	static class ClusterConfiguration {
+
+		@Bean
+		public Cluster cassandraCluster(TestCassandra cassandra) {
+			return new ClusterFactory().create(cassandra.getSettings());
 		}
 
 	}
