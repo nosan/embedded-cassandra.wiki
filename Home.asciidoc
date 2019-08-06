@@ -2,6 +2,7 @@
 
 [#overview]
 == Overview
+
 The main goal of the project is to make it easier to configure and run `Cassandra`.
 
 Primary **features** are:
@@ -18,23 +19,26 @@ Also can be used as a part of the `Spring Boot Application`, see more link:https
 === Prerequisites
 
 All that you need is add the following lines into your `pom.xml` and have `JDK 8 or higher`.
+
 [source,xml]
 ----
      <!-- Core -->
      <dependency>
           <groupId>com.github.nosan</groupId>
           <artifactId>embedded-cassandra</artifactId>
-          <version>2.0.3</version>
+          <version>2.0.4</version>
     </dependency>
 ----
+
 For testing `com.github.nosan:embedded-cassandra-test` module should be used.
+
 [source,xml]
 ----
     <!-- Test Extensions (Spring Framework, JUnit4, JUnit5, TestNG) -->
      <dependency>
          <groupId>com.github.nosan</groupId>
          <artifactId>embedded-cassandra-test</artifactId>
-         <version>2.0.3</version>
+         <version>2.0.4</version>
          <scope>test</scope>
      </dependency>
 ----
@@ -50,13 +54,6 @@ import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.List;
 
-import com.datastax.driver.core.Cluster;
-import com.datastax.driver.core.Session;
-import com.datastax.driver.core.SocketOptions;
-import com.datastax.oss.driver.api.core.CqlSession;
-import com.datastax.oss.driver.api.core.config.DefaultDriverOption;
-import com.datastax.oss.driver.api.core.config.DriverConfigLoader;
-
 import com.github.nosan.embedded.cassandra.Cassandra;
 import com.github.nosan.embedded.cassandra.Settings;
 import com.github.nosan.embedded.cassandra.cql.CqlScript;
@@ -70,43 +67,10 @@ class Scratch {
 		cassandra.start();
 		try {
 			Settings settings = cassandra.getSettings();
-			executeScripts(settings);
+			//
 		}
 		finally {
 			cassandra.stop();
-		}
-
-	}
-
-	//com.datastax.cassandra:cassandra-driver-core:3.7.1
-	private static void executeScripts(Settings settings) {
-		SocketOptions socketOptions = new SocketOptions();
-		socketOptions.setConnectTimeoutMillis(30000);
-		socketOptions.setReadTimeoutMillis(30000);
-		try (Cluster cluster = Cluster.builder().addContactPoints(settings.getAddress())
-				.withPort(settings.getPort()).withSocketOptions(socketOptions)
-				.withoutJMXReporting().withoutMetrics()
-				.build()) {
-			Session session = cluster.connect();
-			List<String> statements = CqlScript.classpath("schema.cql").getStatements();
-			statements.forEach(session::execute);
-		}
-	}
-
-	//com.datastax.oss:java-driver-core:4.0.1
-	private static void executeScripts(Settings settings) {
-		DriverConfigLoader driverConfigLoader = DriverConfigLoader.programmaticBuilder()
-				.withDuration(DefaultDriverOption.REQUEST_TIMEOUT, Duration.ofSeconds(30))
-				.withDuration(DefaultDriverOption.CONNECTION_INIT_QUERY_TIMEOUT, Duration.ofSeconds(3))
-				.build();
-
-		try (CqlSession cqlSession = CqlSession.builder().addContactPoint(
-				new InetSocketAddress(settings.getAddress(), settings.getPort()))
-				.withLocalDatacenter("datacenter1")
-				.withConfigLoader(driverConfigLoader)
-				.build()) {
-			List<String> statements = CqlScript.classpath("schema.cql").getStatements();
-			statements.forEach(cqlSession::execute);
 		}
 	}
 
@@ -122,15 +86,13 @@ Current implementation downloads the **archive** from one of the following URLs 
 - https://dist.apache.org/repos/dist/release/cassandra/${version}/apache-cassandra-${version}-bin.tar.gz
 - https://archive.apache.org/dist/cassandra/${version}/apache-cassandra-${version}-bin.tar.gz
 
-
 [#configuration]
 === Configuration
 
-The configuration could be overridden via `LocalCassandraFactory`. `LocalCassandraFactory` contains a lot of different properties for configuring `Apache Cassandra`,
-please find additional information in the following `tables`.
+The configuration can be overridden via `LocalCassandraFactory`. `LocalCassandraFactory` contains a lot of different properties for configuring `Apache Cassandra`, please find additional information in the following `tables`.
 
 .Local Cassandra Factory
-[cols=">s,^m,e", frame="topbot",options="header,footer"]
+[cols=">s,^m,e",frame="topbot",options="header,footer"]
 |===
 |Name | Value |Description
 
@@ -177,6 +139,10 @@ please find additional information in the following `tables`.
 |
 |JVM options that should be associated with Cassandra.
 
+|environment-variables
+|
+|Environment variables that should be associated with Cassandra.
+
 |logging-file
 |
 |Cassandra logging file.
@@ -220,7 +186,7 @@ please find additional information in the following `tables`.
 |===
 
 .Remote Artifact Factory
-[cols=">s,^m,e", frame="topbot",options="header,footer"]
+[cols=">s,^m,e",frame="topbot",options="header,footer"]
 |===
 |Name |Value |Description
 
@@ -254,19 +220,6 @@ It is possible to run `Cassandra` on the *random* ports, just use `0` for port v
 
 NOTE: `org.yaml:snakeyaml` is required to override port values with the random ports in the `cassandra.yaml` file.
 
-[#cql-script]
-=== CQL Script
-
-The main purpose of `CqlScript` interface is detaching from underlying resource and parsing this resource into the small statements. Currently, `CqlScript` is consumed by link:#test-cassandra[Test Cassandra] for initialization before running tests.
-
-Here is a list of implementations:
-
-- `ClassPathCqlScript` implementation for class path resources.
-- `ClassPathPatternCqlScript` **Pattern** implementation for class path resources.
-- `FileCqlScript` implementation for `File` resources
-- `PathCqlScript` implementation for `Path` resources
-- `UrlCqlScript` implementation for `URL` resources
-- `CqlStatements` implementation for `raw-string` statements 
 
 [#testing]
 == Testing
@@ -277,7 +230,8 @@ There are several classes and annotations to help writing integration tests agai
 === Test Cassandra
 
 `TestCassandra` the main class which helps us to write integration tests against Apache Cassandra.
-`TestCassandra` does not launch Apache Cassandra itself, it simply delegates calls to the underlying `Cassandra` and initialize it with _CQL_ scripts. _CQL_ scripts will be invoked by `com.datastax.driver.core.Session`
+`TestCassandra` does not launch Apache Cassandra itself, it simply delegates calls to the underlying `Cassandra` and initialize it with _CQL_ scripts.
+_CQL_ scripts will be invoked by `com.datastax.driver.core.Session`
 or `com.datastax.oss.driver.api.core.CqlSession` after the successful start of `Cassandra`.
 
 
@@ -285,11 +239,13 @@ or `com.datastax.oss.driver.api.core.CqlSession` after the successful start of `
 
 - `scripts`  - _CQL_ scripts to execute after the start of `Cassandra`
 - `cassandraFactory` - factory that creates `Cassandra`
+- `connectionFactory` - factory that creates `Connection`
 
 `TestCassandra` does not depend on any **Test Frameworks**, so it can be used with any of them.
 `Embedded Cassandra` project offers extensions for `Spring Test`, `JUnit4`, `JUnit5` and `TestNG`.
 
 Here is a quick example how to start `TestCassandra`:
+
 [source,java]
 ----
 import com.datastax.driver.core.Cluster;
@@ -319,45 +275,16 @@ class Scratch {
 }
 
 ----
-By default `com.github.nosan.embedded.cassandra.test.DefaultConnection` is used. This `connection` detects the client implementation based on the `classpath`. You can override the `DefaultConnection` if you need this. The following lines shows how to do this:
 
-[source,java]
-----
-import com.datastax.oss.driver.api.core.CqlSession;
+By default `com.github.nosan.embedded.cassandra.test.DefaultConnectionFactory` and
+`com.github.nosan.embedded.cassandra.local.LocalCassandraFactory` are used.
 
-import com.github.nosan.embedded.cassandra.cql.CqlScript;
-import com.github.nosan.embedded.cassandra.test.Connection;
-import com.github.nosan.embedded.cassandra.test.CqlSessionConnection;
-import com.github.nosan.embedded.cassandra.test.TestCassandra;
-
-class Scratch {
-
-	public static void main(String[] args) {
-		TestCassandra cassandra = new TestCassandra(CqlScript.classpath("schema.cql")) {
-
-			@Override
-			protected Connection createConnection() {
-				return new CqlSessionConnection(getSettings());
-			}
-		};
-		cassandra.start();
-		try {
-			Connection connection = cassandra.getConnection();
-			CqlSession session = (CqlSession) connection.get();
-		}
-		finally {
-			cassandra.stop();
-		}
-	}
-
-}
-----
-NOTE:  `CQL` scripts which were used during `TestCassandra` initialization would be invoked via `Connection` that was created by `createConnection()` method.
 
 [#testng]
 === TestNG
 
 To run tests using `TestNG`, `CassandraTestNG` has to be extended.
+
 [source,java]
 ----
 
@@ -385,7 +312,7 @@ public class CassandraTestNGTests extends CassandraTestNG {
 			LocalCassandraFactory cassandraFactory = new LocalCassandraFactory();
 			cassandraFactory.setVersion("3.11.1");
 			return cassandraFactory.create();
-		}, new ClassPathCqlScript("schema.cql"));
+		}, new CqlSessionConnectionFactory(), new ClassPathCqlScript("schema.cql"));
 	}
 
 	/**
@@ -421,6 +348,7 @@ public class CassandraTestNGTests extends CassandraTestNG {
 
 [#junit4]
 === JUnit4
+
 To run tests using `JUnit4`, `CassandraRule` has to be used.
 
 [source,java]
@@ -455,13 +383,14 @@ public class CassandraRuleTests {
 		LocalCassandraFactory factory = new LocalCassandraFactory();
 		factory.setVersion("3.11.3");
 		return factory.create();
-	}, CqlScript.classpath("schema.cql"));
+	}, new ClusterConnectionFactory(), CqlScript.classpath("schema.cql"));
 
 	private static Cluster cluster;
 
 	@BeforeClass
 	public static void initCluster() {
 		cluster = new ClusterFactory().create(cassandra.getSettings());
+		//or cluster = cassandra.getNativeConnection(Cluster.class);
 	}
 
 	@AfterClass
@@ -519,13 +448,15 @@ class CassandraExtensionTests {
 		LocalCassandraFactory factory = new LocalCassandraFactory();
 		factory.setVersion("3.11.3");
 		return factory.create();
-	}, CqlScript.classpath("schema.cql"));
+	}, new CqlSessionConnectionFactory(), CqlScript.classpath("schema.cql"));
 
 	private static CqlSession session;
 
 	@BeforeAll
 	static void initSession() {
 		session = new CqlSessionFactory().create(cassandra.getSettings());
+		//or session = cassandra.getNativeConnection(CqlSession.class);
+
 	}
 
 	@AfterAll
@@ -551,7 +482,6 @@ class CassandraExtensionTests {
 
 There are several annotations to help writing integration tests against `Apache Cassandra`.
 
-
 [#embedded-cassandra-annotation]
 ==== @EmbeddedCassandra
 
@@ -560,7 +490,8 @@ Apache Cassandra could be initialized with `CQL` scripts using `scripts` and `st
 
 `@EmbeddedCassandra` is handled by `EmbeddedCassandraContextCustomizer` which is enabled by default.
 
-Here is a small teaser:
+Here is a small example:
+
 [source,java]
 ----
 
@@ -628,11 +559,11 @@ class EmbeddedCassandraTests {
 - `rpc-port` - Thrift port for client connections.
 - `storage-port` - The port for inter-node communication.
 - `jmx-local-port` - JMX port to listen on.
-- `ssl-storage-port` -  The ssl port for inter-node communication.
+- `ssl-storage-port` - The ssl port for inter-node communication.
 - `version` - version to use
 - `configurationFile` - `Cassandra` configuration file
 
-If you would like to override some properties which annotation does not have,`EmbeddedCassandraFactoryCustomizer` can be used. 
+If you would like to override some properties which annotation does not have,`EmbeddedCassandraFactoryCustomizer` can be used.
 Here is a quick example:
 
 [source,java]
@@ -650,7 +581,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import com.github.nosan.embedded.cassandra.local.LocalCassandraFactory;
 import com.github.nosan.embedded.cassandra.test.spring.EmbeddedCassandra;
-import com.github.nosan.embedded.cassandra.test.spring.EmbeddedCassandraFactoryCustomizer;
+import com.github.nosan.embedded.cassandra.test.spring.CassandraFactoryCustomizer;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration
@@ -665,12 +596,12 @@ class EmbeddedCassandraCustomizerTests {
 	static class CassandraFactoryCustomizerConfiguration {
 
 		@Bean
-		public EmbeddedCassandraFactoryCustomizer<LocalCassandraFactory> allowRootCustomizer() {
+		public CassandraFactoryCustomizer<LocalCassandraFactory> allowRootCustomizer() {
 			return factory -> factory.setAllowRoot(true);
 		}
 
 		@Bean
-		public EmbeddedCassandraFactoryCustomizer<LocalCassandraFactory> java8HomeCustomizer(
+		public CassandraFactoryCustomizer<LocalCassandraFactory> java8HomeCustomizer(
 				@Value("${JAVA8_HOME:}") Path javaHome) {
 			return factory -> factory.setJavaHome(javaHome);
 		}
@@ -680,15 +611,13 @@ class EmbeddedCassandraCustomizerTests {
 }
 ----
 
-TIP: You can declare `CassandraFactory` and `TestCassandraFactory` bean(s) to take control of the `Cassandra` instance.
-
-`TestCassandraFactory` bean will be used for creating `TestCassandra` before `TestCassandra` itself is started.
+TIP: You can declare `CassandraFactory`, `ConnectionFactory` bean(s) to take control of the `Cassandra` instance.
 
 [#cql-annotation]
 ==== @Cql
 
-`@Cql` annotation is used to annotate a test method or a class to configure `CQL` scripts to be executed against
-a given `session` during integration tests. Script execution is performed by the `CqlExecutionListener`, which is enabled by default.
+`@Cql` annotation is used to annotate a test method or a class to configure `CQL` scripts to be executed against a given `session` during integration tests.
+Script execution is performed by the `CqlExecutionListener`, which is enabled by default.
 
 Here is a small example:
 
@@ -755,9 +684,11 @@ public class CassandraTests {
 
 You can also use this link:https://github.com/nosan/cassandra-test-spring-boot[@DataCassandraTest] annotation to test your Cassandra components.
 
-Note, that `@SpringBootTest` knows nothing about `@EmbeddedCassandra` and if you want to run Cassandra on the random ports, you need to explain to `Spring Boot` that it needs to use _random_ ports instead of defaults. One of the ways it is `ClusterBuilderCustomizer`.
+Note, that `@SpringBootTest` knows nothing about `@EmbeddedCassandra` and if you want to run Cassandra on the random ports, you need to explain to `Spring Boot` that it needs to use _random_ ports instead of defaults.
+One of the ways it is `ClusterBuilderCustomizer`.
 
 Here is an example:
+
 [source,java]
 ----
 
