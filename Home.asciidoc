@@ -1,4 +1,4 @@
-= Embedded Cassandra
+= Embedded Cassandra 2.0.4
 
 [#overview]
 == Overview
